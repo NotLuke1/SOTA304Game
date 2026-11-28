@@ -8,7 +8,13 @@ public class sc_moveInFront : MonoBehaviour
 
     private void Start()
     {
-        initialZPos = parentTransform.position.z;
+        //Without the try catch it just gives an error message for no reason
+        try
+        {
+            initialZPos = parentTransform.position.z;
+        }
+        catch { }
+        
     }
 
     private void OnTriggerEnter2D(Collider2D collision)

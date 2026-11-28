@@ -135,6 +135,21 @@ public class sc_fieldOfView : MonoBehaviour
         return viewFov;
     }
 
+    public float getViewDistance()
+    {
+        return viewDistance;
+    }
+
+    public void setFOV(float newFOV)
+    {
+        viewFov = newFOV;
+    }
+
+    public void setViewDistance(float newViewDistance)
+    {
+        viewDistance = newViewDistance;
+    }
+
 
 
 
