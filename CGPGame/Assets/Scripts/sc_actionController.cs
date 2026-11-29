@@ -18,6 +18,7 @@ public class sc_actionController : MonoBehaviour
     [SerializeField] private GameObject cameraFlashObject;
     [SerializeField] private sc_movementController playerMovementScript;
     [SerializeField] private SpriteRenderer darkOverlaySprite;
+    [SerializeField] private GameObject monsterObject;
 
     private float flashlightViewDistanceConst;
     private void Start()
@@ -102,6 +103,8 @@ public class sc_actionController : MonoBehaviour
         flashlightViewObject.GetComponent<MeshRenderer>().enabled = true;
         GetComponent<sc_movementController>().setCurrentView(flashlightViewObject.GetComponent<sc_fieldOfView>());
 
+        monsterObject.gameObject.layer = 0;
+
         float targetAlpha = darkOverlaySprite.color.a;
         Color tempColor = new Color(darkOverlaySprite.color.r, darkOverlaySprite.color.g, darkOverlaySprite.color.b, 0);
         darkOverlaySprite.color = tempColor;
@@ -114,7 +117,9 @@ public class sc_actionController : MonoBehaviour
             darkOverlaySprite.color = tempColor;
             yield return null;
         }
-        
+
+       monsterObject.gameObject.layer = 8;
+
     }
 
     IEnumerator playCameraCooldown()

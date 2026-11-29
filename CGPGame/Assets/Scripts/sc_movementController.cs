@@ -78,7 +78,7 @@ public class sc_movementController : MonoBehaviour
         
     }
 
-    public float currDirection = 0f;
+    private float currDirection = 0f;
     private float currAngularSpeed = 0f;
     void rotatePlayerView()
     {
