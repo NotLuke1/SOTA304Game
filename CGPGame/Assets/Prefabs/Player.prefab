@@ -366,6 +366,7 @@ MonoBehaviour:
   photoChargeSpeed: 5
   cameraFlashDuration: 1
   cameraCooldown: 5
+  minimumChargeDuration: 0.5
   inputActions: {fileID: -944628639613478452, guid: 0d541084852732548a0c09cb11e64b3b, type: 3}
   photoViewObject: {fileID: 3036446045671466655}
   flashlightViewObject: {fileID: 2871211509414287746}
