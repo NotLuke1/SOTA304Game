@@ -10,6 +10,7 @@ public class sc_actionController : MonoBehaviour
     [SerializeField] private float photoChargeSpeed;
     [SerializeField] private float cameraFlashDuration;
     [SerializeField] private float cameraCooldown;
+    [SerializeField] private float minimumChargeDuration;
 
     [HeaderAttribute("Linked Objects")]
     [SerializeField] private InputActionAsset inputActions;
@@ -32,6 +33,7 @@ public class sc_actionController : MonoBehaviour
 
     private Coroutine photoPreview;
     private bool canTakePhoto = true;
+    private bool photoButtonReleased = false;
     public void OnTakePhoto(InputAction.CallbackContext context)
     {
         if (canTakePhoto)
@@ -42,19 +44,24 @@ public class sc_actionController : MonoBehaviour
                 flashlightViewObject.GetComponent<MeshRenderer>().enabled = false;
                 photoViewObject.GetComponent<MeshRenderer>().enabled = true;
                 GetComponent<sc_movementController>().setCurrentView(photoViewObject.GetComponent<sc_fieldOfView>());
+                photoButtonReleased = false;
                 photoPreview = StartCoroutine(PhotoPreview());
-            }
-            else if (context.canceled)
-            {
                 canTakePhoto = false;
-                StopCoroutine(photoPreview);
-                //flashlightViewObject.GetComponent<MeshRenderer>().enabled = true;
-                //photoViewObject.GetComponent<MeshRenderer>().enabled = false;
-                //GetComponent<sc_movementController>().setCurrentView(flashlightViewObject.GetComponent<sc_fieldOfView>());
 
-                photoTaken();
             }
         }
+
+        if (context.canceled)
+        {
+            photoButtonReleased = true;
+            //StopCoroutine(photoPreview);
+            //flashlightViewObject.GetComponent<MeshRenderer>().enabled = true;
+            //photoViewObject.GetComponent<MeshRenderer>().enabled = false;
+            //GetComponent<sc_movementController>().setCurrentView(flashlightViewObject.GetComponent<sc_fieldOfView>());
+
+            //photoTaken();
+        }
+        
         
 
         
@@ -65,20 +72,24 @@ public class sc_actionController : MonoBehaviour
         sc_fieldOfView fovScript = photoViewObject.GetComponent<sc_fieldOfView>();
         fovScript.setViewDistance(0);
 
-        while (fovScript.getViewDistance() < flashlightViewDistanceConst * photoPreviewMaxDistanceMult)
+        float heldDuration = 0;
+        while ((fovScript.getViewDistance() <= flashlightViewDistanceConst * photoPreviewMaxDistanceMult) && (!photoButtonReleased || (photoButtonReleased && heldDuration < minimumChargeDuration )))
         {
-            float tempFOV = fovScript.getViewDistance() + photoChargeSpeed * Time.deltaTime;
-            tempFOV = Mathf.Clamp(tempFOV, 0, flashlightViewDistanceConst * photoPreviewMaxDistanceMult);
-            fovScript.setViewDistance(tempFOV);
+            float tempSize = fovScript.getViewDistance() + photoChargeSpeed * Time.deltaTime;
+            tempSize = Mathf.Clamp(tempSize, 0, flashlightViewDistanceConst * photoPreviewMaxDistanceMult);
+            fovScript.setViewDistance(tempSize);
             yield return null;
+            heldDuration += Time.deltaTime;
         }
+
+        photoTaken((heldDuration * photoChargeSpeed) / (flashlightViewDistanceConst * photoPreviewMaxDistanceMult));
         
     }
 
 
-    private void photoTaken()
+    private void photoTaken(float chargeFraction)
     {
-        StartCoroutine(playCameraFlash2());
+        StartCoroutine(playCameraFlash2(chargeFraction));
         StartCoroutine(playCameraCooldown());
     }
 
@@ -97,7 +108,7 @@ public class sc_actionController : MonoBehaviour
         GetComponent<sc_movementController>().setCurrentView(flashlightViewObject.GetComponent<sc_fieldOfView>());
     }
 
-    IEnumerator playCameraFlash2()
+    IEnumerator playCameraFlash2(float finalChargeFraction)
     {
         photoViewObject.GetComponent<MeshRenderer>().enabled = false;
         flashlightViewObject.GetComponent<MeshRenderer>().enabled = true;
@@ -106,9 +117,9 @@ public class sc_actionController : MonoBehaviour
         monsterObject.gameObject.layer = 0;
 
         float targetAlpha = darkOverlaySprite.color.a;
-        Color tempColor = new Color(darkOverlaySprite.color.r, darkOverlaySprite.color.g, darkOverlaySprite.color.b, 0);
+        Color tempColor = new Color(darkOverlaySprite.color.r, darkOverlaySprite.color.g, darkOverlaySprite.color.b, targetAlpha * (1 - finalChargeFraction));
         darkOverlaySprite.color = tempColor;
-        float counter = 0;
+        float counter = cameraFlashDuration * (1-finalChargeFraction);
         while (counter < cameraFlashDuration)
         {
             counter += Time.deltaTime;

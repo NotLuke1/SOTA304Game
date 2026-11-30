@@ -13147,7 +13147,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7694648812246854358, guid: caccc54b65d96a2499f852e74c4da7d9, type: 3}
       propertyPath: orthographic size
-      value: 4.5
+      value: 5.625
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13446,6 +13446,10 @@ PrefabInstance:
       propertyPath: darkOverlaySprite
       value: 
       objectReference: {fileID: 734015112}
+    - target: {fileID: 8549506185903776605, guid: dae0a7d457a7aa9409047737ea3583b3, type: 3}
+      propertyPath: minimumChargeDuration
+      value: 0.5
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

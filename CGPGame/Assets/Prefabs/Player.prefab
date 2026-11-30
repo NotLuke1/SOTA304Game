@@ -784,7 +784,7 @@ MonoBehaviour:
   rayCount: 200
   allVisableMask:
     serializedVersion: 2
-    m_Bits: 7219
+    m_Bits: 5171
   fullBrightLayer: 10
   fullShadowLayer: 12
   startAngle: 0
