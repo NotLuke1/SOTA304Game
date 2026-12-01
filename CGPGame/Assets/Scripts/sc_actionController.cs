@@ -11,6 +11,12 @@ public class sc_actionController : MonoBehaviour
     [SerializeField] private float cameraFlashDuration;
     [SerializeField] private float cameraCooldown;
     [SerializeField] private float minimumChargeDuration;
+    public enum flashDurationMode
+    {
+        Proportional,
+        Constant
+    }
+    [SerializeField] private flashDurationMode flashDurationChoice;
 
     [HeaderAttribute("Linked Objects")]
     [SerializeField] private InputActionAsset inputActions;
@@ -29,6 +35,10 @@ public class sc_actionController : MonoBehaviour
         photoViewObject.GetComponent<sc_fieldOfView>().setViewDistance(flashlightViewObject.GetComponent<sc_fieldOfView>().getViewDistance());
     }
 
+    private void Update()
+    {
+
+    }
 
 
     private Coroutine photoPreview;
@@ -89,7 +99,15 @@ public class sc_actionController : MonoBehaviour
 
     private void photoTaken(float chargeFraction)
     {
-        StartCoroutine(playCameraFlash2(chargeFraction));
+        if (flashDurationChoice == flashDurationMode.Constant)
+        {
+            StartCoroutine(playCameraFlash2(1));
+        }
+        else if (flashDurationChoice == flashDurationMode.Proportional)
+        {
+            StartCoroutine(playCameraFlash2(chargeFraction));
+        }
+       
         StartCoroutine(playCameraCooldown());
     }
 
@@ -139,4 +157,6 @@ public class sc_actionController : MonoBehaviour
         canTakePhoto = true;
         Debug.Log("off cd");
     }
+
+
 }

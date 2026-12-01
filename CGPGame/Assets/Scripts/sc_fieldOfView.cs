@@ -22,7 +22,8 @@ public class sc_fieldOfView : MonoBehaviour
         viewMesh = new Mesh();
         GetComponent<MeshFilter>().mesh = viewMesh;
 
-
+        //Recenters the mesh or smth??? Dont remove it or everything is fucked lmao
+        transform.position -= GetComponentInParent<Transform>().position;
 
     }
 
