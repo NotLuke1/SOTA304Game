@@ -105,7 +105,7 @@ public class sc_actionController : MonoBehaviour
         }
         else if (flashDurationChoice == flashDurationMode.Proportional)
         {
-            StartCoroutine(playCameraFlash2(chargeFraction));
+            StartCoroutine(playCameraFlash2(Mathf.Clamp(chargeFraction, 0 , 1)));
         }
        
         StartCoroutine(playCameraCooldown());
@@ -142,6 +142,8 @@ public class sc_actionController : MonoBehaviour
         {
             counter += Time.deltaTime;
             float tempAlpha = (Time.deltaTime / cameraFlashDuration) * targetAlpha;
+            tempAlpha = Mathf.Clamp(tempAlpha, 0, targetAlpha);
+            Debug.Log(darkOverlaySprite.color.a + tempAlpha);
             tempColor = new Color(darkOverlaySprite.color.r, darkOverlaySprite.color.g, darkOverlaySprite.color.b, darkOverlaySprite.color.a + tempAlpha);
             darkOverlaySprite.color = tempColor;
             yield return null;
