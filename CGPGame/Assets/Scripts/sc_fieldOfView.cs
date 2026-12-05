@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 public class sc_fieldOfView : MonoBehaviour
@@ -8,6 +9,7 @@ public class sc_fieldOfView : MonoBehaviour
     [SerializeField] private float viewCircleSize;
     [SerializeField] private int rayCount;
     [SerializeField] private LayerMask allVisableMask;
+    [SerializeField] private LayerMask visibleMaskWithMonster;
     [SerializeField] private int fullBrightLayer;
     [SerializeField] private int fullShadowLayer;
 
@@ -42,6 +44,8 @@ public class sc_fieldOfView : MonoBehaviour
 
         float currAngle = startAngle;
 
+        instMonsterCheck();
+
         //Each raycast sets a vertex for the mesh, either at the max distance or at a collision point.
         int vertexIndex = 1;
         int triangleIndex = 0;
@@ -49,7 +53,7 @@ public class sc_fieldOfView : MonoBehaviour
         {
             Vector3 vertex;
             RaycastHit2D hitData = Physics2D.Raycast(origin, vectorFromAngle(currAngle), viewDistance, allVisableMask);
-            
+            checkMonsterInFOV(Physics2D.Raycast(origin, vectorFromAngle(currAngle), viewDistance, visibleMaskWithMonster), i);
 
             if (hitData.collider == null)
             {
@@ -92,8 +96,37 @@ public class sc_fieldOfView : MonoBehaviour
         viewMesh.uv = uvs;
         viewMesh.triangles = triangles;
         viewMesh.bounds = new Bounds(origin, Vector3.one * 1000f);
+
+        calcMonsterCheck();
     }
 
+
+    //Functions for calculating the quality of a taken photo based on how many rays hit the monster.
+    private float[] monsterFOVCheckArray;
+    private float monsterCheckTotal = 0;
+    private void instMonsterCheck()
+    {
+        //monsterFOVCheckArray = new float[rayCount + 1];
+        monsterCheckTotal = 0;
+    }
+    private void checkMonsterInFOV(RaycastHit2D hitData, int currRay)
+    {
+        //Adds 1 to the frame's total if the ray hits the monster. If distance should be used in calculations, number added can be proportional to the distance of the ray
+        if (hitData.collider != null)
+        {
+            if (hitData.collider.gameObject.tag == "Monster") { monsterCheckTotal += 1; }
+        }
+        
+        
+    }
+
+    [HideInInspector] public float photoQuality = 0;
+    private void calcMonsterCheck()
+    {
+        //Divides by ray count to give a percentage photo quality
+        photoQuality = monsterCheckTotal / ((float)rayCount + 1f);
+
+    }
 
 
     //Mathematical funtions to convert between vectors and angles.
