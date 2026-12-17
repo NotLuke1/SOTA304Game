@@ -3,7 +3,8 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
-  tags: []
+  tags:
+  - Monster
   layers:
   - Default
   - TransparentFX
@@ -18,7 +19,7 @@ TagManager:
   - LitCastsShadow
   - LitNoShadow
   - UnlitShadow
-  - 
+  - UnlitNoShadow
   - 
   - 
   - 
@@ -40,6 +41,18 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Background
+    uniqueID: 1763814591
+    locked: 0
+  - name: Objects
+    uniqueID: 1345857423
+    locked: 0
+  - name: Player
+    uniqueID: 2799976325
+    locked: 0
+  - name: Monster
+    uniqueID: 480868433
     locked: 0
   m_RenderingLayers:
   - Default

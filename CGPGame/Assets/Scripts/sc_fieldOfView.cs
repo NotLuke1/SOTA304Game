@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 public class sc_fieldOfView : MonoBehaviour
@@ -8,13 +9,14 @@ public class sc_fieldOfView : MonoBehaviour
     [SerializeField] private float viewCircleSize;
     [SerializeField] private int rayCount;
     [SerializeField] private LayerMask allVisableMask;
+    [SerializeField] private LayerMask visibleMaskWithMonster;
     [SerializeField] private int fullBrightLayer;
     [SerializeField] private int fullShadowLayer;
 
 
     private Mesh viewMesh;
     private float angleBetweenRays;
-    private float startAngle = 0;
+    public float startAngle = 0;
     private Vector3 origin = Vector3.zero;
 
     void Start()
@@ -22,13 +24,14 @@ public class sc_fieldOfView : MonoBehaviour
         viewMesh = new Mesh();
         GetComponent<MeshFilter>().mesh = viewMesh;
 
-
+        //Recenters the mesh or smth??? Dont remove it or everything is fucked lmao
+        transform.position -= GetComponentInParent<Transform>().position;
 
     }
 
     //Creates a mesh in runtime for the view cone. Raycasts used to block view when covered by objects. Variable rayCount is the number of raycasts used.
 
-    void LateUpdate()
+    public void updateFOVMesh()
     {
 
         //Initiates structures that are used to create the mesh
@@ -41,6 +44,8 @@ public class sc_fieldOfView : MonoBehaviour
 
         float currAngle = startAngle;
 
+        instMonsterCheck();
+
         //Each raycast sets a vertex for the mesh, either at the max distance or at a collision point.
         int vertexIndex = 1;
         int triangleIndex = 0;
@@ -48,7 +53,7 @@ public class sc_fieldOfView : MonoBehaviour
         {
             Vector3 vertex;
             RaycastHit2D hitData = Physics2D.Raycast(origin, vectorFromAngle(currAngle), viewDistance, allVisableMask);
-            
+            checkMonsterInFOV(Physics2D.Raycast(origin, vectorFromAngle(currAngle), viewDistance, visibleMaskWithMonster), i);
 
             if (hitData.collider == null)
             {
@@ -91,8 +96,37 @@ public class sc_fieldOfView : MonoBehaviour
         viewMesh.uv = uvs;
         viewMesh.triangles = triangles;
         viewMesh.bounds = new Bounds(origin, Vector3.one * 1000f);
+
+        calcMonsterCheck();
     }
 
+
+    //Functions for calculating the quality of a taken photo based on how many rays hit the monster.
+    private float[] monsterFOVCheckArray;
+    private float monsterCheckTotal = 0;
+    private void instMonsterCheck()
+    {
+        //monsterFOVCheckArray = new float[rayCount + 1];
+        monsterCheckTotal = 0;
+    }
+    private void checkMonsterInFOV(RaycastHit2D hitData, int currRay)
+    {
+        //Adds 1 to the frame's total if the ray hits the monster. If distance should be used in calculations, number added can be proportional to the distance of the ray
+        if (hitData.collider != null)
+        {
+            if (hitData.collider.gameObject.tag == "Monster") { monsterCheckTotal += 1; }
+        }
+        
+        
+    }
+
+    [HideInInspector] public float photoQuality = 0;
+    private void calcMonsterCheck()
+    {
+        //Divides by ray count to give a percentage photo quality
+        photoQuality = monsterCheckTotal / ((float)rayCount + 1f);
+
+    }
 
 
     //Mathematical funtions to convert between vectors and angles.
@@ -102,13 +136,19 @@ public class sc_fieldOfView : MonoBehaviour
         return new Vector3(Mathf.Cos(angleRad), Mathf.Sin(angleRad));
     }
 
-    
+    /*
     public void setFacingDirection(Vector3 newFacingDirection)
     {
         newFacingDirection = newFacingDirection.normalized;
         float newAngle = Mathf.Atan2(newFacingDirection.y, newFacingDirection.x) * Mathf.Rad2Deg;
         if (newAngle < 0) newAngle += 360;
         startAngle = newAngle + viewFov/2f;
+    }
+    */
+
+    public void setFacingDirection(float newFacingAngle)
+    {
+        startAngle = newFacingAngle + viewFov / 2f;
     }
 
     //Getters and Setters
@@ -117,6 +157,31 @@ public class sc_fieldOfView : MonoBehaviour
     {
         origin = newOrigin;
 
+    }
+
+    public float getRotation()
+    {
+        return startAngle - viewFov/2f;
+    }
+
+    public float getFOV()
+    {
+        return viewFov;
+    }
+
+    public float getViewDistance()
+    {
+        return viewDistance;
+    }
+
+    public void setFOV(float newFOV)
+    {
+        viewFov = newFOV;
+    }
+
+    public void setViewDistance(float newViewDistance)
+    {
+        viewDistance = newViewDistance;
     }
 
 
