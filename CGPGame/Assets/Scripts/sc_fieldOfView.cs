@@ -57,6 +57,7 @@ public class sc_fieldOfView : MonoBehaviour
 
             if (hitData.collider == null)
             {
+                //If the ray goes its full distance without a hit.
                 vertex = origin + vectorFromAngle(currAngle) * viewDistance;
             }
             else if (hitData.collider.gameObject.layer == fullBrightLayer)
@@ -72,6 +73,7 @@ public class sc_fieldOfView : MonoBehaviour
             }
             else
             {
+                //If the ray hits an object that shouldn't be illuminated.
                 vertex = hitData.point;
             }
             vertices[vertexIndex] = vertex;

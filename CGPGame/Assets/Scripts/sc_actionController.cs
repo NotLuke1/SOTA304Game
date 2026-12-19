@@ -26,6 +26,8 @@ public class sc_actionController : MonoBehaviour
     [SerializeField] private sc_movementController playerMovementScript;
     [SerializeField] private SpriteRenderer darkOverlaySprite;
     [SerializeField] private GameObject monsterObject;
+    [SerializeField] private int visibleLayer;
+
 
     private float flashlightViewDistanceConst;
     private void Start()
@@ -126,6 +128,7 @@ public class sc_actionController : MonoBehaviour
         GetComponent<sc_movementController>().setCurrentView(flashlightViewObject.GetComponent<sc_fieldOfView>());
     }
 
+    //Coroutine that is called when the photo button is released.
     IEnumerator playCameraFlash2(float finalChargeFraction)
     {
         photoViewObject.GetComponent<MeshRenderer>().enabled = false;
@@ -134,7 +137,8 @@ public class sc_actionController : MonoBehaviour
 
         Debug.Log("Photo Quality is: " + (int)(photoViewObject.GetComponent<sc_fieldOfView>().photoQuality * 100) + "%");
 
-        monsterObject.gameObject.layer = 11;
+        int startLayer = monsterObject.gameObject.layer;
+        monsterObject.gameObject.layer = visibleLayer;
 
         float targetAlpha = darkOverlaySprite.color.a;
         Color tempColor = new Color(darkOverlaySprite.color.r, darkOverlaySprite.color.g, darkOverlaySprite.color.b, targetAlpha * (1 - finalChargeFraction));
@@ -150,7 +154,7 @@ public class sc_actionController : MonoBehaviour
             yield return null;
         }
 
-       monsterObject.gameObject.layer = 8;
+       monsterObject.gameObject.layer = startLayer;
 
     }
 
